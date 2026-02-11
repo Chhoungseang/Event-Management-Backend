@@ -1,0 +1,53 @@
+services:
+    #===================================>> Database
+    postgres: 
+        image: postgres:16
+        container_name: eventura-db-v4
+        restart: unless-stopped
+        tty: true
+        ports:
+            - "9003:5432"
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: 12345
+            POSTGRES_DB: eventura
+        volumes:
+            - ./db:/var/lib/postgresql/data
+        networks:
+          - eventura
+
+    # ===============================>> pgAdmin
+    db-tool:
+        image: dpage/pgadmin4
+        container_name: pgadmin-v4
+        restart: always
+        ports:
+            - "9004:80"
+        environment:
+            PGADMIN_DEFAULT_EMAIL: seang@mail.com
+            PGADMIN_DEFAULT_PASSWORD: 12345
+        volumes:
+            - ./pgadmin:/var/lib/pgadmin
+        networks:
+          - eventura
+
+    minio-eventura:
+        image: minio/minio
+        container_name: minio-eventura
+        ports:
+          - "9000:9000"   # API access
+          - "9001:9001"   # Web console
+        environment:
+          MINIO_ROOT_USER: eventura
+          MINIO_ROOT_PASSWORD: eventura_password
+        command: server /data --console-address ":9001"
+        volumes:
+          - minio-data:/data
+        networks:
+          - eventura
+volumes:
+  minio-data:
+
+networks:
+  eventura:
+    driver: bridge
